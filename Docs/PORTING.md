@@ -82,6 +82,8 @@
   플레이 영상을 재서 도돈파치 수준(보스 격추 → SECTOR CLEAR 약 5초)에 맞췄습니다.
 - 적 피격 효과 크기를 통일했습니다. Godot `enemy_hit.gd`는 맞은 적의 크기에 맞춰 키웠지만(제곱근 비례, 최대
   2.25배, 보스·중간보스 약 2.2배), Unity는 모든 적에 기본 자코(z1_wedge)의 크기 1.08을 씁니다(`EffectTests`가 확인).
+- 중간보스 `m2_wing`에 2페이즈를 넣었습니다(Godot에는 없음). GOBLIN의 L2 애니메이션(1페이즈·2페이즈 아이들,
+  사망 그림)을 쓰고, HP 50%에서 빠른 중파 4발 뒤 2페이즈 그림으로 바뀝니다. 공격 패턴은 2페이즈에도 같습니다.
 
 ## 검증
 
@@ -93,7 +95,8 @@
 - `EffectTests`, `EnemyDeathEffectTests`: 1회성 이펙트 클립이 반복되지 않는지, 적 사망 연출(Unity에서 추가,
   Godot에는 없음)이 몸체 가운데에 뜨고 일시정지 중 멈췄다가 끝나면 사라지는지 확인
 - `LargeEnemyBreakUpTests`: 보스·중간보스의 연쇄 폭발이 몸 안쪽에서 1/3초 이상 간격으로 터지고, 다 끝난 뒤에
-  SECTOR CLEAR·스크롤 재개가 오는지, 보스 페이즈 전환 때 중파 이펙트 뒤에 2페이즈가 시작되는지 확인
+  SECTOR CLEAR·스크롤 재개가 오는지, 보스 페이즈 전환 때 중파 이펙트 뒤에 2페이즈가 시작되는지, m2가 1페이즈
+  아이들 → 빠른 중파 → 2페이즈 그림 → 사망 그림 순서로 바뀌는지 확인
 - `ScreenCaptureTests`: 주요 장면을 `Captures/*.png`로 저장. Godot 쪽은
   Godot 버전 폴더의 `build/screenshots` (`godot --path . --script tests/run_tests.gd -- --screenshots`)
 

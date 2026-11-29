@@ -235,10 +235,16 @@ MonoBehaviour:
     seconds: 1.75
     finale: 2
   phaseBreakBursts:
-    count: 1
-    seconds: 0
+    count: 4
+    seconds: 0.36
     finale: 0
-  phaseBreakHoldSeconds: 0.75
+  deathBlinkTint: {r: 3, g: 2, b: 1, a: 1}
+  deathBlinkWhiteEvery: 0
+  phaseBreakBlinkWhite: 0
+  hasSecondPhase: 1
+  phaseTwoArtState: Phase2
+  deathArtState: Death
+  phaseBreakHoldSeconds: 1
   visual: {fileID: 273106297015547617}
   core: {fileID: 0}
 --- !u!1 &5063898370577111274
@@ -251,6 +257,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4416861343103833408}
   - component: {fileID: 273106297015547617}
+  - component: {fileID: 5754185273822982686}
   m_Layer: 7
   m_Name: Visual
   m_TagString: Untagged
@@ -267,8 +274,8 @@ Transform:
   m_GameObject: {fileID: 5063898370577111274}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.088, y: -0.132, z: 0}
-  m_LocalScale: {x: 0.8, y: 0.8, z: 1}
+  m_LocalPosition: {x: -0.14886668, y: -0.015400015, z: 0}
+  m_LocalScale: {x: 0.5133333, y: 0.5133333, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8862173876588046728}
@@ -317,7 +324,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300000, guid: e7bceae01a4f7684882d5f487ae20394, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 454146632c00d461bb043d86a122c802, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -328,3 +335,25 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!95 &5754185273822982686
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5063898370577111274}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 357007dcf3478354a937e2c7ec7ab2e8, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0

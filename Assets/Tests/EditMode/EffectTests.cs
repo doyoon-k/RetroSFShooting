@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using RetroSF.EditorTools;
 using UnityEditor;
@@ -93,6 +94,29 @@ namespace RetroSF.Tests
             }
         }
 
+        [Test]
+        public void PhaseArtStatesExistOnTheBodyAnimator()
+        {
+            int checkedStates = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefabs/enemies" }))
+            {
+                var enemy = AssetDatabase.LoadAssetAtPath<EnemyShip>(AssetDatabase.GUIDToAssetPath(guid));
+                if (enemy == null) continue;
+                foreach (var state in new[] { enemy.phaseTwoArtState, enemy.deathArtState })
+                {
+                    if (string.IsNullOrEmpty(state)) continue;
+                    var animator = enemy.visual != null ? enemy.visual.GetComponent<Animator>() : null;
+                    Assert.IsNotNull(animator, enemy.name + " has an Animator on Visual for its phase art");
+                    var controller = animator.runtimeAnimatorController as AnimatorController;
+                    Assert.IsNotNull(controller, enemy.name + " Visual has an Animator Controller");
+                    Assert.IsTrue(controller.layers[0].stateMachine.states.Any(s => s.state.name == state),
+                        $"{enemy.name}: the Visual Animator has no state named {state}");
+                    checkedStates++;
+                }
+            }
+            Assert.Greater(checkedStates, 0, "some enemy has phase art");
+        }
+
         static float ClipSeconds(OneShotEffect effect)
         {
             var controller = (AnimatorController)effect.GetComponent<Animator>().runtimeAnimatorController;
@@ -109,13 +133,22 @@ namespace RetroSF.Tests
             {
                 var enemy = AssetDatabase.LoadAssetAtPath<EnemyShip>(AssetDatabase.GUIDToAssetPath(guid));
                 if (enemy == null) continue;
-                foreach (var (pattern, what) in new[] { (enemy.deathBursts, "death"), (enemy.phaseBreakBursts, "phase break") })
-                    if (pattern.count > 1)
-                        Assert.GreaterOrEqual(pattern.Spacing, EnemyShip.MinimumBurstSpacing,
-                            $"{enemy.name} {what} bursts flash the body every {pattern.Spacing:F2} s; keep it at 1/3 s or slower (WCAG 2.3.1).");
-                if (enemy.HasPhases)
-                    Assert.GreaterOrEqual(enemy.phaseBreakHoldSeconds, enemy.phaseBreakBursts.seconds + damageSeconds - 0.01f,
-                        $"{enemy.name} starts its second phase before the last damage effect has played out.");
+                // A chain that blinks the body with every burst must not blink faster than three times a second.
+                // A death chain always blinks; a phase break only with Phase Break Blink White (a quick "두두두두"
+                // phase break without it flashes just on the hit and on the art swap).
+                if (enemy.deathBursts.count > 1)
+                    Assert.GreaterOrEqual(enemy.deathBursts.Spacing, EnemyShip.MinimumBurstSpacing,
+                        $"{enemy.name} death bursts blink the body every {enemy.deathBursts.Spacing:F2} s; keep it at 1/3 s or slower (WCAG 2.3.1).");
+                if (enemy.phaseBreakBursts.count > 1 && enemy.phaseBreakBlinkWhite)
+                    Assert.GreaterOrEqual(enemy.phaseBreakBursts.Spacing, EnemyShip.MinimumBurstSpacing,
+                        $"{enemy.name} phase break flashes the body white every {enemy.phaseBreakBursts.Spacing:F2} s; keep it at 1/3 s or slower (WCAG 2.3.1).");
+                if (!enemy.HasPhases) continue;
+                Assert.GreaterOrEqual(enemy.phaseBreakHoldSeconds, enemy.phaseBreakBursts.seconds + damageSeconds - 0.01f,
+                    $"{enemy.name} starts its second phase before the last damage effect has played out.");
+                if (!string.IsNullOrEmpty(enemy.phaseTwoArtState))
+                    Assert.GreaterOrEqual(enemy.phaseBreakHoldSeconds,
+                        enemy.phaseBreakBursts.seconds + Mathf.Max(enemy.phaseBreakBursts.Spacing, EnemyShip.PhaseArtBeat),
+                        $"{enemy.name} starts its second phase before its second-phase art shows.");
             }
         }
     }

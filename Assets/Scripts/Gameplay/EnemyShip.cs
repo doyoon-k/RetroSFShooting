@@ -13,6 +13,9 @@ namespace RetroSF
         static readonly int TintId = Shader.PropertyToID("_Tint");
         /// <summary>Without a death animation, a body that breaks up in several bursts fades out over this long.</summary>
         public const float DeathFadeSeconds = 0.5f;
+        /// <summary>The second-phase art takes over this long (or one burst spacing, if longer) after the last damage burst.</summary>
+        public const float PhaseArtBeat = 0.12f;
+        const float PhaseArtFlashSeconds = 0.1f;
         /// <summary>
         /// A chain bursts no faster than this: a quicker chain reads as a frantic blur rather than a run of
         /// explosions, and the body flashes at its climax (more than three flashes a second can trigger
@@ -80,6 +83,13 @@ namespace RetroSF
         [Range(0, 6)] public int deathBlinkWhiteEvery;
         [Tooltip("The body flashes white with every damage burst of the phase change.")]
         public bool phaseBreakBlinkWhite = true;
+        [Header("Phase art")]
+        [Tooltip("Change phase at Phase Threshold even without a Second Phase attack pattern (the damage effects and the art).")]
+        public bool hasSecondPhase;
+        [Tooltip("State of the Animator on Visual that takes over one beat after the last damage burst of the phase change, behind a white flash.")]
+        public string phaseTwoArtState = "";
+        [Tooltip("State of the Animator on Visual shown from the moment the ship is shot down.")]
+        public string deathArtState = "";
         [Tooltip("At the phase change the ship holds fire this long, then starts its second phase.")]
         [Range(0f, 3f)] public float phaseBreakHoldSeconds = 0.75f;
         [Header("Parts")]
@@ -101,6 +111,7 @@ namespace RetroSF
         bool blinking;
         float clock;
         float secondPhaseAt = -1f;
+        float phaseArtAt = -1f;
         float endingAt = -1f;
         float fadeLeft;
         Color visualColor;
@@ -108,6 +119,7 @@ namespace RetroSF
         readonly List<ScheduledBurst> scheduled = new List<ScheduledBurst>();
         readonly List<Vector2> recentBursts = new List<Vector2>();
         Animator animator;
+        Animator visualAnimator;
         Collider2D[] colliders;
         bool disableCollidersPending;
         bool freed;
@@ -131,7 +143,10 @@ namespace RetroSF
             : Position;
 
         /// <summary>Ships with a second phase: the boss, and any ship given a Second Phase pattern.</summary>
-        public bool HasPhases => isBoss || secondPhase.Count > 0;
+        public bool HasPhases => isBoss || hasSecondPhase || secondPhase.Count > 0;
+
+        /// <summary>The body shows its second-phase art.</summary>
+        public bool ShowsPhaseTwoArt { get; private set; }
 
         /// <summary>Bursts still to come, of either kind.</summary>
         public int PendingBursts => scheduled.Count;
@@ -160,6 +175,7 @@ namespace RetroSF
             movement = GetComponent<EnemyMovement>();
             shooter = GetComponentInChildren<EnemyShooter>(true);
             animator = GetComponent<Animator>();
+            visualAnimator = visual != null ? visual.GetComponent<Animator>() : null;
             colliders = GetComponentsInChildren<Collider2D>(true);
             block = new MaterialPropertyBlock();
         }
@@ -199,6 +215,7 @@ namespace RetroSF
             if (tintLeft > 0f) tintLeft = Mathf.Max(0f, tintLeft - delta);
             clock += delta;
             FireDueBursts();
+            if (phaseArtAt >= 0f && clock >= phaseArtAt) ShowPhaseTwoArt();
             if (secondPhaseAt >= 0f && clock >= secondPhaseAt) StartSecondPhase();
             if (dying)
             {
@@ -262,7 +279,31 @@ namespace RetroSF
             if (shooter != null) shooter.enabled = false;
             Schedule(phaseBreakBursts, BurstKind.Damage);
             secondPhaseAt = clock + Mathf.Max(phaseBreakHoldSeconds, phaseBreakBursts.seconds);
+            if (HasArtState(phaseTwoArtState))
+                phaseArtAt = clock + phaseBreakBursts.seconds + Mathf.Max(phaseBreakBursts.Spacing, PhaseArtBeat);
             FireDueBursts();
+        }
+
+        /// <summary>The second-phase art takes over behind a short white flash that hides the cut.</summary>
+        void ShowPhaseTwoArt()
+        {
+            phaseArtAt = -1f;
+            if (dying || !ShowArt(phaseTwoArtState)) return;
+            ShowsPhaseTwoArt = true;
+            hitFlashLeft = PhaseArtFlashSeconds;
+            SetFlash(1f);
+        }
+
+        bool HasArtState(string state) =>
+            visualAnimator != null && !string.IsNullOrEmpty(state) && visualAnimator.HasState(0, Animator.StringToHash(state));
+
+        /// <summary>Plays a state of the body's Animator and applies it at once, so the next burst already sees its sprite.</summary>
+        bool ShowArt(string state)
+        {
+            if (!HasArtState(state)) return false;
+            visualAnimator.Play(state, 0, 0f);
+            visualAnimator.Update(0f);
+            return true;
         }
 
         void StartSecondPhase()
@@ -284,6 +325,8 @@ namespace RetroSF
             scheduled.Clear();
             secondPhaseAt = -1f;
             blinking = deathBursts.count > 1;
+            phaseArtAt = -1f;
+            ShowArt(deathArtState);
             if (blinking)
             {
                 // The death chain blinks in its own color from the start: drop the killing hit's white flash.

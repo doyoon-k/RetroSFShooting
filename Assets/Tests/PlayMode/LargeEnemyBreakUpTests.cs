@@ -271,5 +271,78 @@ namespace RetroSF.Tests
             Assert.IsNull(stage.midEnemy);
             Assert.AreEqual(stage.scrollSpeed, stage.player.autoAdvanceSpeed, "the scroll resumes");
         }
+
+        /// <summary>
+        /// m2_wing (L2) idles in its first-phase animation, breaks with a quick "두두두두" of damage bursts, takes on its
+        /// second-phase art behind a white flash, and is shot down as its death art.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator MidbossWithPhaseArtBreaksIntoItsSecondPhaseAndDiesAsItsDeathArt()
+        {
+            StageController stage = null;
+            yield return StartStage(s => stage = s);
+#if UNITY_EDITOR
+            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<EnemyShip>("Assets/Prefabs/enemies/m2_wing.prefab");
+#else
+            EnemyShip prefab = null;
+            Assert.Ignore("needs the editor to load the prefab");
+#endif
+            Assert.IsTrue(prefab.HasPhases, "m2 has a second phase");
+            var spawn = typeof(StageController).GetMethod("SpawnEnemy", Private);
+            var midboss = (EnemyShip)spawn.Invoke(stage, new object[]
+                { prefab, stage.viewBounds.center + new Vector2(3f, 0f), null, 0f, null, null, null, Vector2.zero });
+
+            var idle = new HashSet<string>();
+            for (float t = 0f; t < 0.5f; t += Time.deltaTime)
+            {
+                stage.player.invincibility = 10f;
+                yield return null;
+                idle.Add(midboss.visual.sprite.name);
+            }
+            Assert.Greater(idle.Count, 1, "the first-phase idle animates");
+            Assert.IsTrue(idle.All(n => n.StartsWith("L2") && !n.StartsWith("L2Page2") && n != "L2_Die"), string.Join(", ", idle));
+
+            var bursts = Record(midboss);
+            midboss.TakeDamage(Mathf.Ceil(midboss.maximumHp * (1f - midboss.phaseThreshold)) + 1f);
+            Assert.IsTrue(midboss.InPhaseBreak, "the phase changes at its threshold");
+            Assert.IsFalse(midboss.ShowsPhaseTwoArt, "the second-phase art waits for the damage bursts");
+            Assert.IsFalse(midboss.shooter.enabled, "it holds fire while it breaks");
+
+            var block = new MaterialPropertyBlock();
+            var flashes = new List<float>();
+            bool wasWhite = false;
+            float start = Time.time, swappedAt = -1f;
+            while (midboss.InPhaseBreak && Time.time - start < midboss.phaseBreakHoldSeconds + 1f)
+            {
+                stage.player.invincibility = 10f;
+                yield return null;
+                midboss.visual.GetPropertyBlock(block);
+                bool white = block.GetFloat("_FlashAmount") > 0.5f;
+                if (white && !wasWhite) flashes.Add(Time.time);
+                wasWhite = white;
+                if (swappedAt < 0f && midboss.ShowsPhaseTwoArt) swappedAt = Time.time - start;
+            }
+            Assert.AreEqual(midboss.phaseBreakBursts.count, bursts.Count, "all the damage bursts went off");
+            for (int i = 1; i < bursts.Count; i++)
+                Assert.AreEqual(midboss.phaseBreakBursts.Spacing, bursts[i].time - bursts[i - 1].time, 0.03f, "두두두두: quick, even bursts");
+            Assert.IsTrue(bursts.All(b => b.onBody), "the bursts are on the body");
+            Assert.GreaterOrEqual(swappedAt, midboss.phaseBreakBursts.seconds + EnemyShip.PhaseArtBeat - 0.05f,
+                "the second-phase art takes over after the last damage burst");
+            StringAssert.StartsWith("L2Page2", midboss.visual.sprite.name, "the second-phase idle shows");
+            foreach (float flash in flashes)
+                Assert.LessOrEqual(flashes.Count(t => t >= flash && t < flash + 1f), 3, "no more than three flashes in any second (WCAG 2.3.1)");
+            Assert.IsTrue(midboss.shooter.enabled, "the second phase fires again");
+
+            midboss.TakeDamage(midboss.maximumHp);
+            Assert.AreEqual("L2_Die", midboss.visual.sprite.name, "the death art shows at once");
+            float killedAt = Time.time;
+            while (midboss != null && Time.time - killedAt < 6f)
+            {
+                stage.player.invincibility = 10f;
+                yield return null;
+            }
+            Assert.IsTrue(midboss == null, "the midboss is removed after its death chain");
+            Assert.IsNull(stage.midEnemy);
+        }
     }
 }

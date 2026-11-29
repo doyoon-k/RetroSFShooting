@@ -48,14 +48,23 @@ EnemyShip (루트)            ← EnemyShip / EnemyMovement / Rigidbody2D / Anim
   보스는 12개·3.85초 + 피날레 3개, `death` 애니메이션 뒤 `StageController > Boss Clear Delay Seconds`(1초)를
   기다려 격추 약 5.3초 뒤에 SECTOR CLEAR가 나옵니다. 중간보스는 6개·1.75초 + 피날레 2개로 약 2.25초 뒤에
   사라지고, 그때까지 스크롤이 멈춰 있습니다. 그 밖의 적은 1개입니다.
-- 연쇄 간격은 1/3초보다 짧게 하지 마세요. 더 빠르면 폭발이 뭉개져 보이고, 1초에 세 번 넘게 번쩍이면 광과민성
-  발작을 일으킬 수 있습니다(WCAG 2.3.1). 더 짧게 넣으면 `EffectTests`가 실패해 알려 줍니다.
-- 2페이즈가 있는 적(보스, 그리고 `Second Phase` 패턴을 넣은 적)은 HP가 `Phase Threshold` 아래로 내려가면
+- 폭발마다 몸이 깜빡이는 연쇄(사망 연쇄, `Phase Break Blink White`를 켠 중파)는 간격을 1/3초보다 짧게 하지
+  마세요. 1초에 세 번 넘게 번쩍이면 광과민성 발작을 일으킬 수 있습니다(WCAG 2.3.1). 더 짧게 넣으면 `EffectTests`가
+  실패해 알려 줍니다. 깜빡이지 않는 중파는 빠르게 터뜨려도 됩니다.
+- 2페이즈가 있는 적(보스, `Second Phase` 패턴을 넣은 적, `Phase Art > Has Second Phase`를 켠 적)은 HP가 `Phase Threshold` 아래로 내려가면
   사격을 멈추고 `Phase Break Bursts`만큼 중파 이펙트(`Assets/Prefabs/Fx/Enermy_Broken1.prefab`,
   `StageController > Enemy Damage Prefab`)가 몸 여러 곳에서 터지고 그때마다 몸이 하얗게 깜빡인 뒤
   (`Phase Break Blink White`), `Phase Break Hold Seconds`가 지나면
   2페이즈 패턴을 시작합니다. 보스 기본값은 7개·2.1초(0.35초 간격), 멈춤 2.55초로 마지막 이펙트가 끝난 뒤에
   2페이즈가 시작됩니다(라이덴 II 외장 파괴 약 1.75초, 도돈파치 부품 파괴 약 1.5초보다 조금 길게).
+- 페이즈별 그림: `Visual`에 Animator를 붙이고, 컨트롤러에 1페이즈 아이들(기본 상태), 2페이즈 아이들, 사망 그림
+  상태를 둡니다. EnemyShip의 `Phase Art > Phase Two Art State`와 `Death Art State`에 상태 이름을 넣으면,
+  중파의 마지막 이펙트 다음 박자(0.12초 또는 이펙트 간격)에 하얀 번쩍임 뒤로 2페이즈 그림으로 바뀌고, 격추되는
+  순간 사망 그림으로 바뀐 뒤 사망 연쇄가 이어집니다. 상태 이름이 컨트롤러에 없으면 `EffectTests`가 알려 줍니다.
+- 예: 중간보스 `m2_wing`(L2)은 `Assets/Animations/m2_wing/m2_wing.controller`에 Idle(`L2.anim`),
+  Phase2(`L2Page2.anim`), Death(`L2_Die` 한 장)가 있고, 화면 크기를 유지하도록 Visual을 1.54배로 띄웁니다.
+  중파는 GOBLIN 제안대로 4개를 0.12초 간격으로 "두두두두" 빠르게 터뜨리며(링마다 깜빡이지 않음, 맞는 순간과
+  그림이 바뀌는 순간에만 하얗게 번쩍임), 1초 뒤 2페이즈 사격을 다시 시작합니다.
 - 이펙트 그림이 캔버스 가운데에서 벗어나 그려져 있으면 프리팹의 `One Shot Effect > Anchor To Art`를 켜세요.
   모든 프레임 그림의 가운데가 터지는 지점에 오도록 맞춰 띄웁니다. 프레임을 바꾼 뒤에는 메뉴
   **RetroSF > Measure Effect Anchors**를 실행하세요. 실행하지 않으면 `EffectTests`가 실패해 알려 줍니다.
