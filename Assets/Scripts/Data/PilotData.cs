@@ -25,6 +25,9 @@ namespace RetroSF
         [Header("Dialogue")]
         [TextArea(2, 6)] public string deathLine = "";
         [TextArea(2, 6)] public string victoryLine = "";
+        [Header("Voice")]
+        [Tooltip("SfxBank cue played with the explosion when this pilot dies: pilot_scream_male or pilot_scream_female.")]
+        public string deathScreamCue = "pilot_scream_male";
 
         public Sprite Portrait(int deadCount, bool isDamaged = false, bool isDead = false)
         {

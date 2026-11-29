@@ -15,7 +15,19 @@ MonoBehaviour:
   entries:
   - cue: player_destroyed
     clip: {fileID: 8300000, guid: c17ebe6d47c93de41b7a8c79346d27e4, type: 3}
-    volumeDb: -7
+    volumeDb: -10
+    maxPolyphony: 1
+    pausable: 0
+    minInterval: 0
+  - cue: pilot_scream_male
+    clip: {fileID: 8300000, guid: 34d2b4f30b1840d683403ef6b819aa5e, type: 3}
+    volumeDb: 0
+    maxPolyphony: 1
+    pausable: 0
+    minInterval: 0
+  - cue: pilot_scream_female
+    clip: {fileID: 8300000, guid: 8cdd40674da44a3c98215d4b7d1a9fcd, type: 3}
+    volumeDb: 2
     maxPolyphony: 1
     pausable: 0
     minInterval: 0

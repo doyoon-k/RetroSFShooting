@@ -561,7 +561,9 @@ namespace RetroSF
             dyingPilotId = pendingDeath.pilot;
             pendingDeath = default;
             Enter(Phase.PlayerDying, rules.deathSeconds);
+            var pilot = catalog.PilotById(dyingPilotId);
             Sfx.Play("player_destroyed");
+            if (!string.IsNullOrEmpty(pilot.deathScreamCue)) Sfx.Play(pilot.deathScreamCue);
             SpawnEffect(location, explosionPrefab, true);
             for (int i = 0; i < powerups; i++)
             {
@@ -578,7 +580,6 @@ namespace RetroSF
             if (player != null) Destroy(player.gameObject);
             player = null;
             roster.Refresh();
-            var pilot = catalog.PilotById(dyingPilotId);
             ShowMessage("SIGNAL LOST / " + pilot.displayName, pilot.deathLine, roster.PortraitFor(pilot));
         }
 

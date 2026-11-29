@@ -28,3 +28,4 @@ MonoBehaviour:
   dead: {fileID: 21300000, guid: 3433678fe5e6b6348bf6739efc21e030, type: 3}
   deathLine: "\uB300\uC0AC 2"
   victoryLine: "\uB300\uC0AC 3"
+  deathScreamCue: pilot_scream_male
