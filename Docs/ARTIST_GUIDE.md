@@ -23,6 +23,10 @@ EnemyShip (루트)            ← EnemyShip / EnemyMovement / Rigidbody2D / Anim
 `Visual` 아래에 자식을 더 붙이거나 스프라이트를 바꿔도 됩니다. 루트의 Scale은 판정 크기까지
 함께 바꾸므로, 그림 크기만 바꾸려면 `Visual`의 Scale을 조절하세요.
 
+스테이지 1의 보스급 적은 중간보스 `m2_wing`(L2), `m1_carapace`(L1)와 최종 보스 `boss`(L3, `Visual`의
+`Spinning Shell`로 천천히 회전)입니다. 보스급 적은 서로 다른 그림을 쓰고, 최종 보스는 화면에서 가장 크게
+그립니다. 같은 그림을 두 번 쓰거나 중간보스가 최종 보스보다 크게 그려지면 `StageRosterTests`가 알려 줍니다.
+
 ## 애니메이션
 
 - 모든 애니메이션은 `Assets/Animations/<프리팹 이름>/`에 Animator Controller와 .anim으로 있습니다.

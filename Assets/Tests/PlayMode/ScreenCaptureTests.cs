@@ -126,7 +126,7 @@ namespace RetroSF.Tests
             yield return Capture("10_enemy_lab");
             var lab = Object.FindAnyObjectByType<EnemyLab>();
             var field = typeof(EnemyLab).GetField("enemyIndex", BindingFlags.Instance | BindingFlags.NonPublic);
-            string[] names = { "m1_carapace", "m2_wing", "m3_star_eye", "boss" };
+            string[] names = { "m2_wing", "m1_carapace", "boss" };
             foreach (var name in names)
             {
                 int index = lab.enemyPrefabs.FindIndex(p => p != null && p.name == name);

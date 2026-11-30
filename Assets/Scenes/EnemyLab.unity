@@ -420,7 +420,6 @@ MonoBehaviour:
   - {fileID: 8965018480348229162, guid: 84c5230d8dd03b64bac6f107eedd617b, type: 3}
   - {fileID: 2144097153865736837, guid: ddb91c9f3edb65e4a9b54937588edfa9, type: 3}
   - {fileID: 5880857078608867789, guid: 92f284065102ead4fafaac6641817aa1, type: 3}
-  - {fileID: 8658689406333482527, guid: 341258fe080900d45994ed8d23e88545, type: 3}
   - {fileID: 5411123179364548678, guid: bb79871cfe1b5bd438fafeb097fb54fe, type: 3}
   movementPresets:
   - {fileID: 11400000, guid: 190c89ba0bfc3f14bbb1bd3ae50ef019, type: 2}

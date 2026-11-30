@@ -60,6 +60,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1895745205134417573}
   - component: {fileID: 8419140012308819532}
+  - component: {fileID: 9116155365652581528}
   m_Layer: 7
   m_Name: Visual
   m_TagString: Untagged
@@ -76,8 +77,8 @@ Transform:
   m_GameObject: {fileID: 6435558441222697745}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.0918, y: -0.0306, z: 0}
-  m_LocalScale: {x: 0.68, y: 0.68, z: 1}
+  m_LocalPosition: {x: 0.071499996, y: 0.01625, z: 0}
+  m_LocalScale: {x: 0.65, y: 0.65, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1949872561323078380}
@@ -126,7 +127,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300000, guid: aec951542faf2f84bb281b2ebf20934f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: ef37efca3c443b648a5be186978693c4, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -137,6 +138,19 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &9116155365652581528
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6435558441222697745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a64c9181f4db79c4aa0fd8db58327a77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  angularSpeed: 0.45
 --- !u!1 &7623325368743622139
 GameObject:
   m_ObjectHideFlags: 0
@@ -264,6 +278,9 @@ MonoBehaviour:
   deathBlinkTint: {r: 3, g: 2, b: 1, a: 1}
   deathBlinkWhiteEvery: 0
   phaseBreakBlinkWhite: 1
+  hasSecondPhase: 0
+  phaseTwoArtState: 
+  deathArtState: 
   phaseBreakHoldSeconds: 2.55
   visual: {fileID: 8419140012308819532}
   core: {fileID: 0}

@@ -60,7 +60,7 @@ namespace RetroSF.Tests
             }
             Assert.Greater(Score("n1_interceptor"), Score("z1_wedge"), "an n-series enemy outscores a zako");
             Assert.Greater(Score("m1_carapace"), Score("n4_armor"), "a midboss outscores an n-series enemy");
-            Assert.Greater(Score("boss"), Score("m3_star_eye"), "the boss outscores a midboss");
+            Assert.Greater(Score("boss"), Score("m2_wing"), "the boss outscores a midboss");
         }
 
         [Test]
